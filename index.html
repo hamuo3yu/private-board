@@ -9,24 +9,66 @@
       --bg: #efefef;
       --panel: #fafafa;
       --border: #cccccc;
+      --text: #111111;
+      --muted: #555555;
       --title-color: #800000;
       --name-color: #008000;
       --link-color: #0000ff;
-      --quote-bg: #e0e0e0;
+      --cat-bg: #e5e5e5;
+      --hover-bg: #ececec;
+      --btn-bg: #e6e6e6;
+      --btn-hover: #dcdcdc;
+      --btn-border: #888888;
+      --input-bg: #ffffff;
+      --input-border: #999999;
+      --highlight: #fff3a8;
+      --notice-bg: #fff8dc;
+      --notice-border: #d4b106;
     }
+
+    body.dark {
+      --bg: #181a1f;
+      --panel: #22252c;
+      --border: #3a3f4b;
+      --text: #e6e8ee;
+      --muted: #a5acb8;
+      --title-color: #ff7b7b;
+      --name-color: #6ee787;
+      --link-color: #7ab8ff;
+      --cat-bg: #2b303a;
+      --hover-bg: #2c313c;
+      --btn-bg: #323742;
+      --btn-hover: #3e4552;
+      --btn-border: #555d6e;
+      --input-bg: #1b1e24;
+      --input-border: #4a5160;
+      --highlight: #5c4d00;
+      --notice-bg: #2d2610;
+      --notice-border: #8a6d1b;
+    }
+
     body {
       font-family: "MS PGothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
       background: var(--bg);
-      color: #111;
+      color: var(--text);
       max-width: 920px;
       margin: 16px auto;
       padding: 0 12px 40px;
       line-height: 1.5;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0 14px;
     }
     h1 {
       color: var(--title-color);
       font-size: 24px;
-      margin: 8px 0 14px;
+      margin: 0;
     }
     h2 {
       color: var(--title-color);
@@ -42,7 +84,7 @@
       font-size: 15px;
       margin: 14px 0 6px;
       padding: 4px 8px;
-      background: #e5e5e5;
+      background: var(--cat-bg);
       border-left: 4px solid var(--title-color);
     }
     .box {
@@ -59,9 +101,15 @@
       font-family: inherit;
       font-size: 14px;
       padding: 6px 8px;
-      border: 1px solid #999;
-      background: #fff;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text);
       box-sizing: border-box;
+    }
+    input[type="file"] {
+      font-family: inherit;
+      font-size: 13px;
+      max-width: 100%;
     }
     textarea {
       width: 100%;
@@ -72,11 +120,16 @@
       font-size: 13px;
       padding: 5px 10px;
       cursor: pointer;
-      background: #e6e6e6;
-      border: 1px solid #888;
+      background: var(--btn-bg);
+      color: var(--text);
+      border: 1px solid var(--btn-border);
     }
-    button:hover {
-      background: #dcdcdc;
+    button:hover:not(:disabled) {
+      background: var(--btn-hover);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
     .row {
       display: flex;
@@ -87,28 +140,33 @@
     }
     .thread-item {
       padding: 6px 8px;
-      border-bottom: 1px dashed #bbb;
+      border-bottom: 1px dashed var(--border);
       cursor: pointer;
     }
     .thread-item:hover {
-      background: #ececec;
+      background: var(--hover-bg);
     }
     .thread-title {
       color: var(--title-color);
       font-weight: bold;
     }
+    .thread-meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
     .empty-cat {
       padding: 4px 8px;
-      color: #666;
+      color: var(--muted);
       font-size: 13px;
     }
     .post {
       padding: 10px 6px;
-      border-bottom: 1px solid #d5d5d5;
+      border-bottom: 1px solid var(--border);
     }
     .post-header {
       font-size: 13px;
       margin-bottom: 4px;
+      word-break: break-word;
     }
     .res-no {
       font-weight: bold;
@@ -117,13 +175,21 @@
       color: var(--name-color);
       font-weight: bold;
     }
-    .post-date {
-      color: #555;
+    .post-date,
+    .poster-id {
+      color: var(--muted);
       font-size: 12px;
     }
     .post-body {
       white-space: normal;
       word-break: break-word;
+    }
+    .post-image {
+      margin-top: 8px;
+      max-width: 100%;
+      max-height: 420px;
+      display: block;
+      border: 1px solid var(--border);
     }
     .anchor {
       color: var(--link-color);
@@ -131,7 +197,7 @@
       cursor: pointer;
     }
     .highlight {
-      background: #fff3a8;
+      background: var(--highlight);
     }
     .actions {
       margin-top: 6px;
@@ -143,8 +209,15 @@
     }
     .status {
       font-size: 13px;
-      color: #222;
+      color: var(--text);
       margin-top: 6px;
+    }
+    .limit-notice {
+      background: var(--notice-bg);
+      border: 1px solid var(--notice-border);
+      padding: 8px 10px;
+      margin: 8px 0;
+      font-size: 13px;
     }
     .hidden {
       display: none;
@@ -152,7 +225,10 @@
   </style>
 </head>
 <body>
-  <h1>団時朗ちゃんねる</h1>
+  <div class="topbar">
+    <h1>団時朗ちゃんねる</h1>
+    <button id="theme-toggle-btn" type="button">ダークモード切替</button>
+  </div>
 
   <div class="box" id="auth-box">
     <div id="logged-out-view">
@@ -190,6 +266,10 @@
       </div>
       <textarea id="new-thread-body" placeholder="1レス目の本文（>>1 などのアンカーも使えます）"></textarea>
       <div class="row">
+        <label>画像: <input id="thread-image-input" type="file" accept="image/*" /></label>
+        <button id="clear-thread-image-btn" type="button">画像解除</button>
+      </div>
+      <div class="row">
         <button id="create-thread-btn" type="button">新規スレッド作成</button>
       </div>
     </div>
@@ -199,26 +279,47 @@
       <div id="thread-list"></div>
     </div>
 
+    <div class="box">
+      <h2>過去ログ</h2>
+      <div id="archive-list"></div>
+    </div>
+
     <div class="box hidden" id="thread-detail">
       <h2 id="current-thread-title">スレッド表示</h2>
-      <div id="current-thread-category" class="post-date"></div>
+      <div id="current-thread-meta" class="thread-meta"></div>
+      <div class="row">
+        <button id="move-to-archive-btn" type="button">過去ログへ移動</button>
+      </div>
 
       <div class="row">
         <input id="search-input" type="text" placeholder="スレッド内を検索..." style="flex: 1; min-width: 200px;" />
         <button id="search-btn" type="button">検索</button>
         <button id="clear-search-btn" type="button">クリア</button>
-        <span id="search-result-info" class="post-date"></span>
+        <span id="search-result-info" class="thread-meta"></span>
       </div>
 
       <div id="posts-list"></div>
 
-      <h3>レスを書き込む</h3>
-      <div class="row">
-        <label>名前: <input id="reply-name" type="text" placeholder="名無し総進撃" /></label>
-      </div>
-      <textarea id="reply-body" placeholder="本文（>>1 のように書くとアンカーになります）"></textarea>
-      <div class="row">
-        <button id="send-reply-btn" type="button">書き込む</button>
+      <div id="reply-form-box">
+        <h3>レスを書き込む</h3>
+        <div id="thread-limit-notice" class="limit-notice hidden">
+          このスレッドは1000レスに達したため終了しました。
+        </div>
+        <div id="archive-notice" class="limit-notice hidden">
+          このスレッドは過去ログに移動済みのため新規書き込みはできません。
+        </div>
+        <div class="row">
+          <label>名前: <input id="reply-name" type="text" placeholder="名無し総進撃" /></label>
+          <label><input id="sage-checkbox" type="checkbox" /> sage（スレッドを上げない）</label>
+        </div>
+        <textarea id="reply-body" placeholder="本文（>>1 のように書くとアンカーになります）"></textarea>
+        <div class="row">
+          <label>画像: <input id="reply-image-input" type="file" accept="image/*" /></label>
+          <button id="clear-reply-image-btn" type="button">画像解除</button>
+        </div>
+        <div class="row">
+          <button id="send-reply-btn" type="button">書き込む</button>
+        </div>
       </div>
     </div>
   </div>
@@ -228,26 +329,43 @@
 
     const SUPABASE_URL = "https://gjvsgbyhyrhkoudbjpsp.supabase.co";
     const SUPABASE_KEY = "sb_publishable_fQxMwzhics3HLok-QL-L4g_4IFWgJIZ";
+    const IMAGE_BUCKET = "board-images";
+    const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
     const NAME_STORAGE_KEY = "private_board_poster_name";
+    const THEME_STORAGE_KEY = "private_board_dark_mode";
     const DEFAULT_NAME = "名無し総進撃";
     const CATEGORIES = ["団時朗", "雑談", "日記", "その他"];
     const DEFAULT_CATEGORY = "その他";
+    const MAX_RES = 1000;
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const themeToggleBtn = document.getElementById("theme-toggle-btn");
     const statusMsg = document.getElementById("status-msg");
     const loggedOutView = document.getElementById("logged-out-view");
     const loggedInView = document.getElementById("logged-in-view");
     const userInfo = document.getElementById("user-info");
     const boardApp = document.getElementById("board-app");
     const threadListEl = document.getElementById("thread-list");
+    const archiveListEl = document.getElementById("archive-list");
     const threadDetailEl = document.getElementById("thread-detail");
     const currentThreadTitleEl = document.getElementById("current-thread-title");
-    const currentThreadCategoryEl = document.getElementById("current-thread-category");
+    const currentThreadMetaEl = document.getElementById("current-thread-meta");
+    const moveToArchiveBtn = document.getElementById("move-to-archive-btn");
     const postsListEl = document.getElementById("posts-list");
     const threadCategorySelect = document.getElementById("thread-category");
     const threadNameInput = document.getElementById("thread-name");
+    const threadImageInput = document.getElementById("thread-image-input");
+    const clearThreadImageBtn = document.getElementById("clear-thread-image-btn");
+    const createThreadBtn = document.getElementById("create-thread-btn");
     const replyNameInput = document.getElementById("reply-name");
+    const sageCheckbox = document.getElementById("sage-checkbox");
+    const replyBodyInput = document.getElementById("reply-body");
+    const replyImageInput = document.getElementById("reply-image-input");
+    const clearReplyImageBtn = document.getElementById("clear-reply-image-btn");
+    const sendReplyBtn = document.getElementById("send-reply-btn");
+    const threadLimitNotice = document.getElementById("thread-limit-notice");
+    const archiveNotice = document.getElementById("archive-notice");
     const searchInput = document.getElementById("search-input");
     const searchResultInfo = document.getElementById("search-result-info");
 
@@ -256,6 +374,28 @@
     let currentThreadMeta = null;
     let currentPostsCache = [];
     let activeSearchQuery = "";
+
+    function applySavedTheme() {
+      const isDark = localStorage.getItem(THEME_STORAGE_KEY) === "1";
+      document.body.classList.toggle("dark", isDark);
+      themeToggleBtn.textContent = isDark ? "ライトモード切替" : "ダークモード切替";
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+      const nextDark = !document.body.classList.contains("dark");
+      localStorage.setItem(THEME_STORAGE_KEY, nextDark ? "1" : "0");
+      applySavedTheme();
+    });
+
+    applySavedTheme();
+
+    clearThreadImageBtn.addEventListener("click", () => {
+      threadImageInput.value = "";
+    });
+
+    clearReplyImageBtn.addEventListener("click", () => {
+      replyImageInput.value = "";
+    });
 
     function normalizeCategory(rawCat) {
       return CATEGORIES.includes(rawCat) ? rawCat : DEFAULT_CATEGORY;
@@ -293,11 +433,41 @@
           title: typeof obj.title === "string" ? obj.title : "無題",
           name: typeof obj.name === "string" && obj.name.trim() ? obj.name.trim() : DEFAULT_NAME,
           category: normalizeCategory(obj.category),
-          body: typeof obj.body === "string" ? obj.body : String(raw)
+          body: typeof obj.body === "string" ? obj.body : String(raw),
+          bumpedAt: typeof obj.bumpedAt === "string" ? obj.bumpedAt : null,
+          imageUrl: typeof obj.imageUrl === "string" && obj.imageUrl.trim() ? obj.imageUrl.trim() : null,
+          archived: Boolean(obj.archived)
         };
       } catch {
-        return { title: "無題", name: DEFAULT_NAME, category: DEFAULT_CATEGORY, body: String(raw) };
+        return {
+          title: "無題",
+          name: DEFAULT_NAME,
+          category: DEFAULT_CATEGORY,
+          body: String(raw),
+          bumpedAt: null,
+          imageUrl: null,
+          archived: false
+        };
       }
+    }
+
+    function makePostId(ownerId, createdAt, posterName) {
+      const day = new Date(createdAt).toISOString().slice(0, 10);
+      const seed = `${ownerId || "anon"}|${day}|${posterName}`;
+      let hash = 2166136261;
+      for (let i = 0; i < seed.length; i++) {
+        hash ^= seed.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0).toString(36).slice(0, 8).padEnd(8, "0");
+    }
+
+    function calcMomentum(totalCount, createdAt, lastActiveAt) {
+      const startMs = new Date(createdAt).getTime();
+      const endMs = Math.max(Date.now(), new Date(lastActiveAt || createdAt).getTime());
+      const elapsedDays = Math.max((endMs - startMs) / (1000 * 60 * 60 * 24), 1 / 24);
+      const ikioi = totalCount / elapsedDays;
+      return `${ikioi.toFixed(1)}レス/日`;
     }
 
     function escapeHtml(str) {
@@ -324,6 +494,68 @@
       return html.replaceAll("\n", "<br>");
     }
 
+    async function uploadImageIfSelected(fileInput) {
+      const file = fileInput?.files?.[0];
+      if (!file) return null;
+
+      if (!file.type.startsWith("image/")) {
+        throw new Error("画像ファイルを選択してください");
+      }
+      if (file.size > MAX_IMAGE_BYTES) {
+        throw new Error("画像は8MB以下にしてください");
+      }
+
+      const rawExt = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const ext = rawExt || "jpg";
+      const uniquePart = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const filePath = `${currentUserId}/${uniquePart}.${ext}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from(IMAGE_BUCKET)
+        .upload(filePath, file, {
+          contentType: file.type,
+          upsert: false
+        });
+
+      if (uploadError) {
+        throw new Error("画像アップロード失敗: " + uploadError.message);
+      }
+
+      const { data } = supabase.storage.from(IMAGE_BUCKET).getPublicUrl(filePath);
+      if (!data?.publicUrl) {
+        throw new Error("画像URLの取得に失敗しました");
+      }
+
+      return data.publicUrl;
+    }
+
+    async function archiveThreadById(threadId, meta, reasonText = "過去ログへ移動しました") {
+      if (!threadId || !meta) return false;
+      const { error } = await supabase
+        .from("board_entries")
+        .update({
+          encrypted_content: encodeContent({
+            title: meta.title,
+            category: meta.category,
+            name: meta.name,
+            body: meta.body,
+            bumpedAt: meta.bumpedAt,
+            imageUrl: meta.imageUrl || null,
+            archived: true
+          })
+        })
+        .eq("id", threadId);
+
+      if (error) {
+        setStatus("過去ログ移動エラー: " + error.message);
+        return false;
+      }
+
+      meta.archived = true;
+      setStatus(reasonText);
+      return true;
+    }
+
     document.getElementById("login-btn").addEventListener("click", async () => {
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
@@ -344,61 +576,161 @@
       setStatus("ログアウトしました");
     });
 
-    document.getElementById("create-thread-btn").addEventListener("click", async () => {
+    createThreadBtn.addEventListener("click", async () => {
       if (!currentUserId) return;
       const category = normalizeCategory(threadCategorySelect.value);
       const title = document.getElementById("new-thread-title").value.trim() || "無題";
       const body = document.getElementById("new-thread-body").value.trim();
       const posterName = saveName(threadNameInput.value);
+      const hasImage = Boolean(threadImageInput.files?.[0]);
 
-      if (!body) {
-        setStatus("1レス目の本文を入力してください");
+      if (!body && !hasImage) {
+        setStatus("1レス目の本文または画像を入力してください");
         return;
       }
 
-      const { error } = await supabase.from("board_entries").insert({
-        owner_id: currentUserId,
-        kind: "thread",
-        thread_id: null,
-        encrypted_content: encodeContent({ title, category, name: posterName, body })
-      });
+      createThreadBtn.disabled = true;
+      try {
+        if (hasImage) {
+          setStatus("画像をアップロード中...");
+        }
+        const imageUrl = await uploadImageIfSelected(threadImageInput);
+        const nowIso = new Date().toISOString();
 
-      if (error) {
-        setStatus("スレッド作成エラー: " + error.message);
-        return;
+        const { error } = await supabase.from("board_entries").insert({
+          owner_id: currentUserId,
+          kind: "thread",
+          thread_id: null,
+          encrypted_content: encodeContent({
+            title,
+            category,
+            name: posterName,
+            body,
+            bumpedAt: nowIso,
+            imageUrl,
+            archived: false
+          })
+        });
+
+        if (error) {
+          setStatus("スレッド作成エラー: " + error.message);
+          return;
+        }
+
+        document.getElementById("new-thread-title").value = "";
+        document.getElementById("new-thread-body").value = "";
+        threadImageInput.value = "";
+        setStatus(`「${category}」にスレッドを作成しました`);
+        await loadThreads();
+      } catch (err) {
+        setStatus(err.message || "スレッド作成に失敗しました");
+      } finally {
+        createThreadBtn.disabled = false;
       }
-
-      document.getElementById("new-thread-title").value = "";
-      document.getElementById("new-thread-body").value = "";
-      setStatus(`「${category}」にスレッドを作成しました`);
-      await loadThreads();
     });
 
-    document.getElementById("send-reply-btn").addEventListener("click", async () => {
+    moveToArchiveBtn.addEventListener("click", async () => {
+      if (!selectedThreadId || !currentThreadMeta || currentThreadMeta.archived) return;
+      const ok = confirm("このスレッドを過去ログへ移動しますか？移動後は新規書き込みができなくなります。");
+      if (!ok) return;
+
+      moveToArchiveBtn.disabled = true;
+      const moved = await archiveThreadById(
+        selectedThreadId,
+        currentThreadMeta,
+        "スレッドを過去ログへ移動しました"
+      );
+      if (moved) {
+        await loadThreads();
+        await openThreadById(selectedThreadId);
+      } else {
+        moveToArchiveBtn.disabled = false;
+      }
+    });
+
+    sendReplyBtn.addEventListener("click", async () => {
       if (!currentUserId || !selectedThreadId) return;
-      const body = document.getElementById("reply-body").value.trim();
+      if (currentThreadMeta?.archived) {
+        setStatus("過去ログに移動済みのため書き込みできません");
+        return;
+      }
+      if (currentPostsCache.length >= MAX_RES) {
+        setStatus("1000レスに達しているため書き込みできません");
+        return;
+      }
+
+      const body = replyBodyInput.value.trim();
       const posterName = saveName(replyNameInput.value);
+      const isSage = sageCheckbox.checked;
+      const hasImage = Boolean(replyImageInput.files?.[0]);
 
-      if (!body) {
-        setStatus("返信内容を入力してください");
+      if (!body && !hasImage) {
+        setStatus("返信内容または画像を入力してください");
         return;
       }
 
-      const { error } = await supabase.from("board_entries").insert({
-        owner_id: currentUserId,
-        kind: "reply",
-        thread_id: selectedThreadId,
-        encrypted_content: encodeContent({ name: posterName, body })
-      });
+      sendReplyBtn.disabled = true;
+      try {
+        if (hasImage) {
+          setStatus("画像をアップロード中...");
+        }
+        const imageUrl = await uploadImageIfSelected(replyImageInput);
+        const nowIso = new Date().toISOString();
 
-      if (error) {
-        setStatus("書き込みエラー: " + error.message);
-        return;
+        const { error } = await supabase.from("board_entries").insert({
+          owner_id: currentUserId,
+          kind: "reply",
+          thread_id: selectedThreadId,
+          encrypted_content: encodeContent({ name: posterName, body, imageUrl })
+        });
+
+        if (error) {
+          setStatus("書き込みエラー: " + error.message);
+          return;
+        }
+
+        const nextCount = currentPostsCache.length + 1;
+        const reachedLimit = nextCount >= MAX_RES;
+
+        if (currentThreadMeta) {
+          const nextBumpedAt = isSage ? currentThreadMeta.bumpedAt : nowIso;
+          const nextArchived = Boolean(currentThreadMeta.archived) || reachedLimit;
+          await supabase
+            .from("board_entries")
+            .update({
+              encrypted_content: encodeContent({
+                title: currentThreadMeta.title,
+                category: currentThreadMeta.category,
+                name: currentThreadMeta.name,
+                body: currentThreadMeta.body,
+                bumpedAt: nextBumpedAt,
+                imageUrl: currentThreadMeta.imageUrl || null,
+                archived: nextArchived
+              })
+            })
+            .eq("id", selectedThreadId);
+          currentThreadMeta.bumpedAt = nextBumpedAt;
+          currentThreadMeta.archived = nextArchived;
+        }
+
+        replyBodyInput.value = "";
+        replyImageInput.value = "";
+        sageCheckbox.checked = false;
+        setStatus(
+          reachedLimit
+            ? "1000レスに達したためスレッドを終了し、過去ログへ移動しました"
+            : isSage
+            ? "sageでレスを書き込みました"
+            : "レスを書き込みました"
+        );
+        await loadThreads();
+        await openThreadById(selectedThreadId);
+      } catch (err) {
+        setStatus(err.message || "書き込みに失敗しました");
+      } finally {
+        const locked = Boolean(currentThreadMeta?.archived) || currentPostsCache.length >= MAX_RES;
+        sendReplyBtn.disabled = locked;
       }
-
-      document.getElementById("reply-body").value = "";
-      setStatus("レスを書き込みました");
-      await openThreadById(selectedThreadId);
     });
 
     document.getElementById("search-btn").addEventListener("click", () => {
@@ -422,8 +754,8 @@
     async function loadThreads() {
       const { data, error } = await supabase
         .from("board_entries")
-        .select("id, owner_id, encrypted_content, created_at")
-        .eq("kind", "thread")
+        .select("id, owner_id, kind, thread_id, encrypted_content, created_at")
+        .in("kind", ["thread", "reply"])
         .order("created_at", { ascending: false });
 
       if (error) {
@@ -432,41 +764,104 @@
       }
 
       threadListEl.innerHTML = "";
+      archiveListEl.innerHTML = "";
+
       if (!data || data.length === 0) {
         threadListEl.textContent = "スレッドはまだありません。";
+        archiveListEl.textContent = "過去ログはまだありません。";
         return;
       }
 
-      const grouped = Object.fromEntries(CATEGORIES.map((c) => [c, []]));
+      const replyStats = new Map();
       for (const row of data) {
-        const parsed = decodeContent(row.encrypted_content);
-        grouped[parsed.category].push({ row, parsed });
+        if (row.kind === "reply" && row.thread_id) {
+          const prev = replyStats.get(row.thread_id) || { count: 0, latestAt: row.created_at };
+          prev.count += 1;
+          if (new Date(row.created_at) > new Date(prev.latestAt)) {
+            prev.latestAt = row.created_at;
+          }
+          replyStats.set(row.thread_id, prev);
+        }
       }
 
-      for (const cat of CATEGORIES) {
-        const heading = document.createElement("h3");
-        heading.className = "cat-heading";
-        heading.textContent = `${cat} (${grouped[cat].length})`;
-        threadListEl.appendChild(heading);
+      const threads = data.filter((r) => r.kind === "thread").map((row) => {
+        const parsed = decodeContent(row.encrypted_content);
+        const rStat = replyStats.get(row.id) || { count: 0, latestAt: row.created_at };
+        const rawTotal = 1 + rStat.count;
+        const totalRes = Math.min(rawTotal, MAX_RES);
+        const bumpTime = new Date(parsed.bumpedAt || row.created_at).getTime();
+        const latestActivity = new Date(
+          Math.max(new Date(row.created_at).getTime(), new Date(rStat.latestAt).getTime())
+        ).toISOString();
+        const momentum = calcMomentum(totalRes, row.created_at, latestActivity);
+        const isClosed = rawTotal >= MAX_RES;
+        const isArchived = Boolean(parsed.archived) || isClosed;
 
-        const list = grouped[cat];
-        if (list.length === 0) {
-          const empty = document.createElement("div");
-          empty.className = "empty-cat";
-          empty.textContent = "スレッドはありません。";
-          threadListEl.appendChild(empty);
-          continue;
+        return { row, parsed, totalRes, bumpTime, momentum, isClosed, isArchived };
+      });
+
+      if (threads.length === 0) {
+        threadListEl.textContent = "スレッドはまだありません。";
+        archiveListEl.textContent = "過去ログはまだありません。";
+        return;
+      }
+
+      threads.sort((a, b) => b.bumpTime - a.bumpTime);
+
+      const activeThreads = threads.filter((t) => !t.isArchived);
+      const archivedThreads = threads.filter((t) => t.isArchived);
+
+      if (activeThreads.length === 0) {
+        threadListEl.textContent = "進行中のスレッドはありません。";
+      } else {
+        const grouped = Object.fromEntries(CATEGORIES.map((c) => [c, []]));
+        for (const item of activeThreads) {
+          grouped[item.parsed.category].push(item);
         }
 
-        list.forEach(({ row, parsed }, index) => {
+        for (const cat of CATEGORIES) {
+          const heading = document.createElement("h3");
+          heading.className = "cat-heading";
+          heading.textContent = `${cat} (${grouped[cat].length})`;
+          threadListEl.appendChild(heading);
+
+          const list = grouped[cat];
+          if (list.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty-cat";
+            empty.textContent = "スレッドはありません。";
+            threadListEl.appendChild(empty);
+            continue;
+          }
+
+          list.forEach(({ row, parsed, totalRes, momentum }, index) => {
+            const item = document.createElement("div");
+            item.className = "thread-item";
+            const imgLabel = parsed.imageUrl ? " [画像あり]" : "";
+            item.innerHTML = `
+              <span class="thread-title">${index + 1}: ${escapeHtml(parsed.title)} (${totalRes})${imgLabel}</span>
+              <span class="thread-meta">（勢い: ${escapeHtml(momentum)} / 作成者: ${escapeHtml(parsed.name)} / ${new Date(row.created_at).toLocaleString()}）</span>
+            `;
+            item.addEventListener("click", () => openThreadById(row.id));
+            threadListEl.appendChild(item);
+          });
+        }
+      }
+
+      if (archivedThreads.length === 0) {
+        archiveListEl.textContent = "過去ログはまだありません。";
+      } else {
+        archivedThreads.forEach(({ row, parsed, totalRes, momentum, isClosed }, index) => {
           const item = document.createElement("div");
           item.className = "thread-item";
+          const reasonLabel = isClosed ? "1000レス終了" : "過去ログ";
+          const imgLabel = parsed.imageUrl ? " [画像あり]" : "";
           item.innerHTML = `
-            <span class="thread-title">${index + 1}: ${escapeHtml(parsed.title)}</span>
-            <span class="post-date">（作成者: ${escapeHtml(parsed.name)} / ${new Date(row.created_at).toLocaleString()}）</span>
+            <span class="thread-title">${index + 1}: ${escapeHtml(parsed.title)} (${totalRes}) [${reasonLabel}]${imgLabel}</span>
+            <span class="thread-meta">（カテゴリ: ${escapeHtml(parsed.category)} / 勢い: ${escapeHtml(momentum)} / 作成者: ${escapeHtml(parsed.name)} / ${new Date(row.created_at).toLocaleString()}）</span>
           `;
           item.addEventListener("click", () => openThreadById(row.id));
-          threadListEl.appendChild(item);
+          archiveListEl.appendChild(item);
         });
       }
     }
@@ -503,11 +898,13 @@
       currentThreadMeta = {
         id: threadRow.id,
         title: threadParsed.title,
-        category: threadParsed.category
+        category: threadParsed.category,
+        name: threadParsed.name,
+        body: threadParsed.body,
+        bumpedAt: threadParsed.bumpedAt,
+        imageUrl: threadParsed.imageUrl,
+        archived: Boolean(threadParsed.archived)
       };
-      currentThreadTitleEl.textContent = threadParsed.title;
-      currentThreadCategoryEl.textContent = `カテゴリ: ${threadParsed.category}`;
-      threadDetailEl.classList.remove("hidden");
 
       const firstEntry = {
         resNo: 1,
@@ -518,7 +915,9 @@
         category: threadParsed.category,
         name: threadParsed.name,
         body: threadParsed.body,
-        created_at: threadRow.created_at
+        imageUrl: threadParsed.imageUrl,
+        created_at: threadRow.created_at,
+        postId: makePostId(threadRow.owner_id, threadRow.created_at, threadParsed.name)
       };
 
       const restEntries = (replyRows || []).map((r, idx) => {
@@ -532,11 +931,47 @@
           category: threadParsed.category,
           name: p.name,
           body: p.body,
-          created_at: r.created_at
+          imageUrl: p.imageUrl,
+          created_at: r.created_at,
+          postId: makePostId(r.owner_id, r.created_at, p.name)
         };
       });
 
       currentPostsCache = [firstEntry, ...restEntries];
+      const latestTime = currentPostsCache[currentPostsCache.length - 1]?.created_at || threadRow.created_at;
+      const momentum = calcMomentum(currentPostsCache.length, threadRow.created_at, latestTime);
+      const isClosed = currentPostsCache.length >= MAX_RES;
+
+      if (isClosed && !currentThreadMeta.archived) {
+        await archiveThreadById(
+          threadId,
+          currentThreadMeta,
+          "1000レスに達したため過去ログへ移動しました"
+        );
+        await loadThreads();
+      }
+
+      const isArchived = Boolean(currentThreadMeta.archived);
+
+      currentThreadTitleEl.textContent = threadParsed.title;
+      const stateParts = [`カテゴリ: ${threadParsed.category}`, `レス数: ${currentPostsCache.length}`, `勢い: ${momentum}`];
+      if (isClosed) stateParts.push("1000レス到達（終了）");
+      if (isArchived) stateParts.push("過去ログ");
+      currentThreadMetaEl.textContent = stateParts.join(" / ");
+      threadDetailEl.classList.remove("hidden");
+
+      moveToArchiveBtn.disabled = isArchived;
+      moveToArchiveBtn.textContent = isArchived ? "過去ログ済み" : "過去ログへ移動";
+
+      const isLocked = isClosed || isArchived;
+      threadLimitNotice.classList.toggle("hidden", !isClosed);
+      archiveNotice.classList.toggle("hidden", !isArchived || isClosed);
+      replyBodyInput.disabled = isLocked;
+      replyImageInput.disabled = isLocked;
+      clearReplyImageBtn.disabled = isLocked;
+      sageCheckbox.disabled = isLocked;
+      sendReplyBtn.disabled = isLocked;
+
       renderPosts();
     }
 
@@ -549,6 +984,7 @@
             (item) =>
               item.body.toLowerCase().includes(q) ||
               item.name.toLowerCase().includes(q) ||
+              item.postId.toLowerCase().includes(q) ||
               String(item.resNo).includes(q)
           )
         : currentPostsCache;
@@ -575,13 +1011,21 @@
              </div>`
           : "";
 
+        const imageHtml = item.imageUrl
+          ? `<a href="${escapeHtml(item.imageUrl)}" target="_blank" rel="noopener noreferrer">
+               <img class="post-image" src="${escapeHtml(item.imageUrl)}" alt="添付画像" loading="lazy" />
+             </a>`
+          : "";
+
         postDiv.innerHTML = `
           <div class="post-header">
             <span class="res-no">${item.resNo}</span> ：
             <span class="poster-name">${escapeHtml(item.name)}</span> ：
             <span class="post-date">${new Date(item.created_at).toLocaleString()}</span>
+            <span class="poster-id">ID:${escapeHtml(item.postId)}</span>
           </div>
           <div class="post-body">${formatBodyWithAnchors(item.body, activeSearchQuery)}</div>
+          ${imageHtml}
           ${buttonsHtml}
           <div class="edit-area hidden" id="edit-box-${item.id}">
             <textarea id="edit-text-${item.id}">${escapeHtml(item.body)}</textarea>
@@ -631,18 +1075,26 @@
         btn.addEventListener("click", async () => {
           const id = btn.getAttribute("data-id");
           const newBody = document.getElementById(`edit-text-${id}`).value.trim();
-          if (!newBody) {
-            setStatus("空の本文にはできません");
-            return;
-          }
-
           const targetItem = currentPostsCache.find((p) => p.id === id);
           if (!targetItem) return;
 
+          if (!newBody && !targetItem.imageUrl) {
+            setStatus("本文または画像が必要です");
+            return;
+          }
+
           const newPayload =
             targetItem.kind === "thread"
-              ? { title: targetItem.title, category: targetItem.category, name: targetItem.name, body: newBody }
-              : { name: targetItem.name, body: newBody };
+              ? {
+                  title: targetItem.title,
+                  category: targetItem.category,
+                  name: targetItem.name,
+                  body: newBody,
+                  bumpedAt: currentThreadMeta?.bumpedAt || targetItem.created_at,
+                  imageUrl: targetItem.imageUrl || null,
+                  archived: Boolean(currentThreadMeta?.archived)
+                }
+              : { name: targetItem.name, body: newBody, imageUrl: targetItem.imageUrl || null };
 
           const { error } = await supabase
             .from("board_entries")
