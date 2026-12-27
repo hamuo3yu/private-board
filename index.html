@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>団時朗ちゃんねる</title>
+  <style>
+    :root {
+      --bg: #efefef;
+      --panel: #fafafa;
+      --border: #cccccc;
+      --title-color: #800000;
+      --name-color: #008000;
+      --link-color: #0000ff;
+      --quote-bg: #e0e0e0;
+    }
+    body {
+      font-family: "MS PGothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      background: var(--bg);
+      color: #111;
+      max-width: 920px;
+      margin: 16px auto;
+      padding: 0 12px 40px;
+      line-height: 1.5;
+    }
+    h1 {
+      color: var(--title-color);
+      font-size: 24px;
+      margin: 8px 0 14px;
+    }
+    h2 {
+      color: var(--title-color);
+      font-size: 18px;
+      margin: 0 0 10px;
+    }
+    h3 {
+      font-size: 15px;
+      margin: 12px 0 6px;
+    }
+    .cat-heading {
+      color: var(--title-color);
+      font-size: 15px;
+      margin: 14px 0 6px;
+      padding: 4px 8px;
+      background: #e5e5e5;
+      border-left: 4px solid var(--title-color);
+    }
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 6px 8px;
+      border: 1px solid #999;
+      background: #fff;
+      box-sizing: border-box;
+    }
+    textarea {
+      width: 100%;
+      min-height: 80px;
+    }
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 5px 10px;
+      cursor: pointer;
+      background: #e6e6e6;
+      border: 1px solid #888;
+    }
+    button:hover {
+      background: #dcdcdc;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 6px 0;
+    }
+    .thread-item {
+      padding: 6px 8px;
+      border-bottom: 1px dashed #bbb;
+      cursor: pointer;
+    }
+    .thread-item:hover {
+      background: #ececec;
+    }
+    .thread-title {
+      color: var(--title-color);
+      font-weight: bold;
+    }
+    .empty-cat {
+      padding: 4px 8px;
+      color: #666;
+      font-size: 13px;
+    }
+    .post {
+      padding: 10px 6px;
+      border-bottom: 1px solid #d5d5d5;
+    }
+    .post-header {
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .res-no {
+      font-weight: bold;
+    }
+    .poster-name {
+      color: var(--name-color);
+      font-weight: bold;
+    }
+    .post-date {
+      color: #555;
+      font-size: 12px;
+    }
+    .post-body {
+      white-space: normal;
+      word-break: break-word;
+    }
+    .anchor {
+      color: var(--link-color);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .highlight {
+      background: #fff3a8;
+    }
+    .actions {
+      margin-top: 6px;
+      display: flex;
+      gap: 6px;
+    }
+    .edit-area {
+      margin-top: 6px;
+    }
+    .status {
+      font-size: 13px;
+      color: #222;
+      margin-top: 6px;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>団時朗ちゃんねる</h1>
+
+  <div class="box" id="auth-box">
+    <div id="logged-out-view">
+      <div class="row">
+        <input id="email" type="email" placeholder="メールアドレス" />
+        <input id="password" type="password" placeholder="パスワード" />
+        <button id="login-btn" type="button">ログイン</button>
+      </div>
+    </div>
+    <div id="logged-in-view" class="hidden">
+      <div class="row">
+        <span id="user-info"></span>
+        <button id="logout-btn" type="button">ログアウト</button>
+      </div>
+    </div>
+    <div id="status-msg" class="status"></div>
+  </div>
+
+  <div id="board-app" class="hidden">
+    <div class="box">
+      <h2>新規スレッド作成</h2>
+      <div class="row">
+        <label>カテゴリ:
+          <select id="thread-category">
+            <option value="団時朗">団時朗</option>
+            <option value="雑談">雑談</option>
+            <option value="日記">日記</option>
+            <option value="その他">その他</option>
+          </select>
+        </label>
+        <label>名前: <input id="thread-name" type="text" placeholder="名無し総進撃" /></label>
+      </div>
+      <div class="row">
+        <input id="new-thread-title" type="text" placeholder="スレッドタイトル" style="flex: 1; min-width: 240px;" />
+      </div>
+      <textarea id="new-thread-body" placeholder="1レス目の本文（>>1 などのアンカーも使えます）"></textarea>
+      <div class="row">
+        <button id="create-thread-btn" type="button">新規スレッド作成</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>スレッド一覧</h2>
+      <div id="thread-list"></div>
+    </div>
+
+    <div class="box hidden" id="thread-detail">
+      <h2 id="current-thread-title">スレッド表示</h2>
+      <div id="current-thread-category" class="post-date"></div>
+
+      <div class="row">
+        <input id="search-input" type="text" placeholder="スレッド内を検索..." style="flex: 1; min-width: 200px;" />
+        <button id="search-btn" type="button">検索</button>
+        <button id="clear-search-btn" type="button">クリア</button>
+        <span id="search-result-info" class="post-date"></span>
+      </div>
+
+      <div id="posts-list"></div>
+
+      <h3>レスを書き込む</h3>
+      <div class="row">
+        <label>名前: <input id="reply-name" type="text" placeholder="名無し総進撃" /></label>
+      </div>
+      <textarea id="reply-body" placeholder="本文（>>1 のように書くとアンカーになります）"></textarea>
+      <div class="row">
+        <button id="send-reply-btn" type="button">書き込む</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://gjvsgbyhyrhkoudbjpsp.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_fQxMwzhics3HLok-QL-L4g_4IFWgJIZ";
+    const NAME_STORAGE_KEY = "private_board_poster_name";
+    const DEFAULT_NAME = "名無し総進撃";
+    const CATEGORIES = ["団時朗", "雑談", "日記", "その他"];
+    const DEFAULT_CATEGORY = "その他";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const statusMsg = document.getElementById("status-msg");
+    const loggedOutView = document.getElementById("logged-out-view");
+    const loggedInView = document.getElementById("logged-in-view");
+    const userInfo = document.getElementById("user-info");
+    const boardApp = document.getElementById("board-app");
+    const threadListEl = document.getElementById("thread-list");
+    const threadDetailEl = document.getElementById("thread-detail");
+    const currentThreadTitleEl = document.getElementById("current-thread-title");
+    const currentThreadCategoryEl = document.getElementById("current-thread-category");
+    const postsListEl = document.getElementById("posts-list");
+    const threadCategorySelect = document.getElementById("thread-category");
+    const threadNameInput = document.getElementById("thread-name");
+    const replyNameInput = document.getElementById("reply-name");
+    const searchInput = document.getElementById("search-input");
+    const searchResultInfo = document.getElementById("search-result-info");
+
+    let currentUserId = null;
+    let selectedThreadId = null;
+    let currentThreadMeta = null;
+    let currentPostsCache = [];
+    let activeSearchQuery = "";
+
+    function normalizeCategory(rawCat) {
+      return CATEGORIES.includes(rawCat) ? rawCat : DEFAULT_CATEGORY;
+    }
+
+    function loadSavedName() {
+      const saved = localStorage.getItem(NAME_STORAGE_KEY) || "";
+      threadNameInput.value = saved;
+      replyNameInput.value = saved;
+    }
+
+    function saveName(rawName) {
+      const cleaned = rawName.trim();
+      localStorage.setItem(NAME_STORAGE_KEY, cleaned);
+      threadNameInput.value = cleaned;
+      replyNameInput.value = cleaned;
+      return cleaned || DEFAULT_NAME;
+    }
+
+    threadNameInput.addEventListener("change", () => saveName(threadNameInput.value));
+    replyNameInput.addEventListener("change", () => saveName(replyNameInput.value));
+
+    function setStatus(msg) {
+      statusMsg.textContent = msg;
+    }
+
+    function encodeContent(payload) {
+      return JSON.stringify(payload);
+    }
+
+    function decodeContent(raw) {
+      try {
+        const obj = JSON.parse(raw);
+        return {
+          title: typeof obj.title === "string" ? obj.title : "無題",
+          name: typeof obj.name === "string" && obj.name.trim() ? obj.name.trim() : DEFAULT_NAME,
+          category: normalizeCategory(obj.category),
+          body: typeof obj.body === "string" ? obj.body : String(raw)
+        };
+      } catch {
+        return { title: "無題", name: DEFAULT_NAME, category: DEFAULT_CATEGORY, body: String(raw) };
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function formatBodyWithAnchors(rawBody, searchQuery = "") {
+      const escaped = escapeHtml(rawBody);
+      let html = escaped.replace(/&gt;&gt;(\d+)/g, (_, num) => {
+        return `<span class="anchor" data-target-res="${num}">&gt;&gt;${num}</span>`;
+      });
+
+      if (searchQuery) {
+        const escapedQuery = searchQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const regex = new RegExp(`(${escapedQuery})`, "gi");
+        html = html.replace(regex, `<mark>$1</mark>`);
+      }
+
+      return html.replaceAll("\n", "<br>");
+    }
+
+    document.getElementById("login-btn").addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        setStatus("ログイン失敗: " + error.message);
+      } else {
+        setStatus("ログインしました");
+      }
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await supabase.auth.signOut();
+      selectedThreadId = null;
+      currentThreadMeta = null;
+      currentPostsCache = [];
+      threadDetailEl.classList.add("hidden");
+      setStatus("ログアウトしました");
+    });
+
+    document.getElementById("create-thread-btn").addEventListener("click", async () => {
+      if (!currentUserId) return;
+      const category = normalizeCategory(threadCategorySelect.value);
+      const title = document.getElementById("new-thread-title").value.trim() || "無題";
+      const body = document.getElementById("new-thread-body").value.trim();
+      const posterName = saveName(threadNameInput.value);
+
+      if (!body) {
+        setStatus("1レス目の本文を入力してください");
+        return;
+      }
+
+      const { error } = await supabase.from("board_entries").insert({
+        owner_id: currentUserId,
+        kind: "thread",
+        thread_id: null,
+        encrypted_content: encodeContent({ title, category, name: posterName, body })
+      });
+
+      if (error) {
+        setStatus("スレッド作成エラー: " + error.message);
+        return;
+      }
+
+      document.getElementById("new-thread-title").value = "";
+      document.getElementById("new-thread-body").value = "";
+      setStatus(`「${category}」にスレッドを作成しました`);
+      await loadThreads();
+    });
+
+    document.getElementById("send-reply-btn").addEventListener("click", async () => {
+      if (!currentUserId || !selectedThreadId) return;
+      const body = document.getElementById("reply-body").value.trim();
+      const posterName = saveName(replyNameInput.value);
+
+      if (!body) {
+        setStatus("返信内容を入力してください");
+        return;
+      }
+
+      const { error } = await supabase.from("board_entries").insert({
+        owner_id: currentUserId,
+        kind: "reply",
+        thread_id: selectedThreadId,
+        encrypted_content: encodeContent({ name: posterName, body })
+      });
+
+      if (error) {
+        setStatus("書き込みエラー: " + error.message);
+        return;
+      }
+
+      document.getElementById("reply-body").value = "";
+      setStatus("レスを書き込みました");
+      await openThreadById(selectedThreadId);
+    });
+
+    document.getElementById("search-btn").addEventListener("click", () => {
+      activeSearchQuery = searchInput.value.trim();
+      renderPosts();
+    });
+
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        activeSearchQuery = searchInput.value.trim();
+        renderPosts();
+      }
+    });
+
+    document.getElementById("clear-search-btn").addEventListener("click", () => {
+      searchInput.value = "";
+      activeSearchQuery = "";
+      renderPosts();
+    });
+
+    async function loadThreads() {
+      const { data, error } = await supabase
+        .from("board_entries")
+        .select("id, owner_id, encrypted_content, created_at")
+        .eq("kind", "thread")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        setStatus("スレッド一覧取得エラー: " + error.message);
+        return;
+      }
+
+      threadListEl.innerHTML = "";
+      if (!data || data.length === 0) {
+        threadListEl.textContent = "スレッドはまだありません。";
+        return;
+      }
+
+      const grouped = Object.fromEntries(CATEGORIES.map((c) => [c, []]));
+      for (const row of data) {
+        const parsed = decodeContent(row.encrypted_content);
+        grouped[parsed.category].push({ row, parsed });
+      }
+
+      for (const cat of CATEGORIES) {
+        const heading = document.createElement("h3");
+        heading.className = "cat-heading";
+        heading.textContent = `${cat} (${grouped[cat].length})`;
+        threadListEl.appendChild(heading);
+
+        const list = grouped[cat];
+        if (list.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-cat";
+          empty.textContent = "スレッドはありません。";
+          threadListEl.appendChild(empty);
+          continue;
+        }
+
+        list.forEach(({ row, parsed }, index) => {
+          const item = document.createElement("div");
+          item.className = "thread-item";
+          item.innerHTML = `
+            <span class="thread-title">${index + 1}: ${escapeHtml(parsed.title)}</span>
+            <span class="post-date">（作成者: ${escapeHtml(parsed.name)} / ${new Date(row.created_at).toLocaleString()}）</span>
+          `;
+          item.addEventListener("click", () => openThreadById(row.id));
+          threadListEl.appendChild(item);
+        });
+      }
+    }
+
+    async function openThreadById(threadId) {
+      const { data: threadRows, error: threadError } = await supabase
+        .from("board_entries")
+        .select("id, owner_id, encrypted_content, created_at")
+        .eq("id", threadId)
+        .eq("kind", "thread")
+        .limit(1);
+
+      if (threadError || !threadRows || threadRows.length === 0) {
+        setStatus("スレッドの読み込みに失敗しました");
+        return;
+      }
+
+      const threadRow = threadRows[0];
+      const threadParsed = decodeContent(threadRow.encrypted_content);
+
+      const { data: replyRows, error: replyError } = await supabase
+        .from("board_entries")
+        .select("id, owner_id, encrypted_content, created_at")
+        .eq("kind", "reply")
+        .eq("thread_id", threadId)
+        .order("created_at", { ascending: true });
+
+      if (replyError) {
+        setStatus("レスの読み込みに失敗しました: " + replyError.message);
+        return;
+      }
+
+      selectedThreadId = threadId;
+      currentThreadMeta = {
+        id: threadRow.id,
+        title: threadParsed.title,
+        category: threadParsed.category
+      };
+      currentThreadTitleEl.textContent = threadParsed.title;
+      currentThreadCategoryEl.textContent = `カテゴリ: ${threadParsed.category}`;
+      threadDetailEl.classList.remove("hidden");
+
+      const firstEntry = {
+        resNo: 1,
+        id: threadRow.id,
+        owner_id: threadRow.owner_id,
+        kind: "thread",
+        title: threadParsed.title,
+        category: threadParsed.category,
+        name: threadParsed.name,
+        body: threadParsed.body,
+        created_at: threadRow.created_at
+      };
+
+      const restEntries = (replyRows || []).map((r, idx) => {
+        const p = decodeContent(r.encrypted_content);
+        return {
+          resNo: idx + 2,
+          id: r.id,
+          owner_id: r.owner_id,
+          kind: "reply",
+          title: threadParsed.title,
+          category: threadParsed.category,
+          name: p.name,
+          body: p.body,
+          created_at: r.created_at
+        };
+      });
+
+      currentPostsCache = [firstEntry, ...restEntries];
+      renderPosts();
+    }
+
+    function renderPosts() {
+      postsListEl.innerHTML = "";
+      const q = activeSearchQuery.toLowerCase();
+
+      const filtered = q
+        ? currentPostsCache.filter(
+            (item) =>
+              item.body.toLowerCase().includes(q) ||
+              item.name.toLowerCase().includes(q) ||
+              String(item.resNo).includes(q)
+          )
+        : currentPostsCache;
+
+      searchResultInfo.textContent = q
+        ? `「${activeSearchQuery}」のヒット: ${filtered.length} 件`
+        : `全 ${currentPostsCache.length} レス`;
+
+      if (filtered.length === 0) {
+        postsListEl.textContent = "一致するレスはありません。";
+        return;
+      }
+
+      for (const item of filtered) {
+        const postDiv = document.createElement("div");
+        postDiv.className = "post";
+        postDiv.id = `res-${item.resNo}`;
+
+        const canEdit = item.owner_id === currentUserId;
+        const buttonsHtml = canEdit
+          ? `<div class="actions">
+               <button type="button" class="edit-btn" data-id="${item.id}">編集</button>
+               <button type="button" class="delete-btn" data-id="${item.id}">削除</button>
+             </div>`
+          : "";
+
+        postDiv.innerHTML = `
+          <div class="post-header">
+            <span class="res-no">${item.resNo}</span> ：
+            <span class="poster-name">${escapeHtml(item.name)}</span> ：
+            <span class="post-date">${new Date(item.created_at).toLocaleString()}</span>
+          </div>
+          <div class="post-body">${formatBodyWithAnchors(item.body, activeSearchQuery)}</div>
+          ${buttonsHtml}
+          <div class="edit-area hidden" id="edit-box-${item.id}">
+            <textarea id="edit-text-${item.id}">${escapeHtml(item.body)}</textarea>
+            <div class="row">
+              <button type="button" class="save-edit-btn" data-id="${item.id}">保存</button>
+              <button type="button" class="cancel-edit-btn" data-id="${item.id}">キャンセル</button>
+            </div>
+          </div>
+        `;
+
+        postsListEl.appendChild(postDiv);
+      }
+
+      bindPostEvents();
+    }
+
+    function bindPostEvents() {
+      postsListEl.querySelectorAll(".anchor").forEach((el) => {
+        el.addEventListener("click", () => {
+          const targetNo = el.getAttribute("data-target-res");
+          const targetEl = document.getElementById(`res-${targetNo}`);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            targetEl.classList.add("highlight");
+            setTimeout(() => targetEl.classList.remove("highlight"), 1500);
+          } else {
+            setStatus(`>>${targetNo} は見つかりませんでした`);
+          }
+        });
+      });
+
+      postsListEl.querySelectorAll(".edit-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          document.getElementById(`edit-box-${id}`).classList.remove("hidden");
+        });
+      });
+
+      postsListEl.querySelectorAll(".cancel-edit-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          document.getElementById(`edit-box-${id}`).classList.add("hidden");
+        });
+      });
+
+      postsListEl.querySelectorAll(".save-edit-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          const newBody = document.getElementById(`edit-text-${id}`).value.trim();
+          if (!newBody) {
+            setStatus("空の本文にはできません");
+            return;
+          }
+
+          const targetItem = currentPostsCache.find((p) => p.id === id);
+          if (!targetItem) return;
+
+          const newPayload =
+            targetItem.kind === "thread"
+              ? { title: targetItem.title, category: targetItem.category, name: targetItem.name, body: newBody }
+              : { name: targetItem.name, body: newBody };
+
+          const { error } = await supabase
+            .from("board_entries")
+            .update({ encrypted_content: encodeContent(newPayload) })
+            .eq("id", id);
+
+          if (error) {
+            setStatus("編集エラー: " + error.message);
+            return;
+          }
+
+          setStatus("レスを編集しました");
+          await openThreadById(selectedThreadId);
+        });
+      });
+
+      postsListEl.querySelectorAll(".delete-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          const targetItem = currentPostsCache.find((p) => p.id === id);
+          if (!targetItem) return;
+
+          if (targetItem.kind === "thread") {
+            const confirmThread = confirm("スレッド（1レス目）を削除しますか？");
+            if (!confirmThread) return;
+          }
+
+          const { error } = await supabase
+            .from("board_entries")
+            .delete()
+            .eq("id", id);
+
+          if (error) {
+            setStatus("削除エラー: " + error.message);
+            return;
+          }
+
+          setStatus("削除しました");
+          await loadThreads();
+          if (targetItem.kind === "thread") {
+            selectedThreadId = null;
+            threadDetailEl.classList.add("hidden");
+          } else {
+            await openThreadById(selectedThreadId);
+          }
+        });
+      });
+    }
+
+    async function syncSession() {
+      const { data } = await supabase.auth.getSession();
+      const session = data?.session;
+      if (session?.user) {
+        currentUserId = session.user.id;
+        loggedOutView.classList.add("hidden");
+        loggedInView.classList.remove("hidden");
+        boardApp.classList.remove("hidden");
+        userInfo.textContent = `ログイン中: ${session.user.email || session.user.id}`;
+        loadSavedName();
+        await loadThreads();
+      } else {
+        currentUserId = null;
+        loggedOutView.classList.remove("hidden");
+        loggedInView.classList.add("hidden");
+        boardApp.classList.add("hidden");
+        userInfo.textContent = "";
+      }
+    }
+
+    supabase.auth.onAuthStateChange(() => {
+      syncSession();
+    });
+
+    await syncSession();
+  </script>
+</body>
+</html>
