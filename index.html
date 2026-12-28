@@ -24,6 +24,7 @@
       --highlight: #fff3a8;
       --notice-bg: #fff8dc;
       --notice-border: #d4b106;
+      --reply-panel-bg: #f3f3f3;
     }
 
     body.dark {
@@ -45,6 +46,7 @@
       --highlight: #5c4d00;
       --notice-bg: #2d2610;
       --notice-border: #8a6d1b;
+      --reply-panel-bg: #1b1e24;
     }
 
     body {
@@ -179,6 +181,49 @@
     .poster-id {
       color: var(--muted);
       font-size: 12px;
+    }
+    .backlink-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      font-size: 12px;
+      color: var(--link-color);
+      background: var(--cat-bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .backlink-badge:hover {
+      background: var(--hover-bg);
+    }
+    .backlink-panel {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: var(--reply-panel-bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--link-color);
+      font-size: 13px;
+    }
+    .backlink-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: bold;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .backlink-item {
+      padding: 6px 0;
+      border-top: 1px dashed var(--border);
+    }
+    .backlink-item:first-of-type {
+      border-top: none;
+    }
+    .backlink-jump {
+      margin-left: 6px;
+      padding: 1px 6px;
+      font-size: 11px;
     }
     .post-body {
       white-space: normal;
@@ -492,6 +537,42 @@
       }
 
       return html.replaceAll("\n", "<br>");
+    }
+
+    function buildBacklinkMap(posts) {
+      const map = new Map();
+      const existingNos = new Set(posts.map((p) => p.resNo));
+
+      for (const post of posts) {
+        const targets = new Set();
+        const regex = />>(\d+)/g;
+        let match;
+        while ((match = regex.exec(post.body)) !== null) {
+          const targetNo = Number(match[1]);
+          if (existingNos.has(targetNo) && targetNo !== post.resNo) {
+            targets.add(targetNo);
+          }
+        }
+        for (const targetNo of targets) {
+          if (!map.has(targetNo)) {
+            map.set(targetNo, []);
+          }
+          map.get(targetNo).push(post);
+        }
+      }
+
+      return map;
+    }
+
+    function jumpToRes(targetNo) {
+      const targetEl = document.getElementById(`res-${targetNo}`);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        targetEl.classList.add("highlight");
+        setTimeout(() => targetEl.classList.remove("highlight"), 1500);
+      } else {
+        setStatus(`>>${targetNo} は見つかりませんでした`);
+      }
     }
 
     async function uploadImageIfSelected(fileInput) {
@@ -978,6 +1059,7 @@
     function renderPosts() {
       postsListEl.innerHTML = "";
       const q = activeSearchQuery.toLowerCase();
+      const backlinkMap = buildBacklinkMap(currentPostsCache);
 
       const filtered = q
         ? currentPostsCache.filter(
@@ -1003,6 +1085,37 @@
         postDiv.className = "post";
         postDiv.id = `res-${item.resNo}`;
 
+        const backlinks = backlinkMap.get(item.resNo) || [];
+        const backlinkBadgeHtml =
+          backlinks.length > 0
+            ? `<button type="button" class="backlink-badge" data-backlink-for="${item.resNo}">(${backlinks.length}件の返信)</button>`
+            : "";
+
+        const backlinkPanelHtml =
+          backlinks.length > 0
+            ? `<div class="backlink-panel hidden" id="backlink-panel-${item.resNo}">
+                 <div class="backlink-panel-header">
+                   <span>&gt;&gt;${item.resNo} への返信一覧（${backlinks.length}件）</span>
+                   <button type="button" class="close-backlink-btn" data-backlink-for="${item.resNo}">閉じる</button>
+                 </div>
+                 ${backlinks
+                   .map(
+                     (reply) => `
+                   <div class="backlink-item">
+                     <div class="post-header">
+                       <span class="res-no">${reply.resNo}</span> ：
+                       <span class="poster-name">${escapeHtml(reply.name)}</span> ：
+                       <span class="post-date">${new Date(reply.created_at).toLocaleString()}</span>
+                       <span class="poster-id">ID:${escapeHtml(reply.postId)}</span>
+                       <button type="button" class="backlink-jump" data-target-res="${reply.resNo}">元のレスへ</button>
+                     </div>
+                     <div class="post-body">${formatBodyWithAnchors(reply.body)}</div>
+                   </div>`
+                   )
+                   .join("")}
+               </div>`
+            : "";
+
         const canEdit = item.owner_id === currentUserId;
         const buttonsHtml = canEdit
           ? `<div class="actions">
@@ -1023,10 +1136,12 @@
             <span class="poster-name">${escapeHtml(item.name)}</span> ：
             <span class="post-date">${new Date(item.created_at).toLocaleString()}</span>
             <span class="poster-id">ID:${escapeHtml(item.postId)}</span>
+            ${backlinkBadgeHtml}
           </div>
           <div class="post-body">${formatBodyWithAnchors(item.body, activeSearchQuery)}</div>
           ${imageHtml}
           ${buttonsHtml}
+          ${backlinkPanelHtml}
           <div class="edit-area hidden" id="edit-box-${item.id}">
             <textarea id="edit-text-${item.id}">${escapeHtml(item.body)}</textarea>
             <div class="row">
@@ -1045,14 +1160,32 @@
     function bindPostEvents() {
       postsListEl.querySelectorAll(".anchor").forEach((el) => {
         el.addEventListener("click", () => {
-          const targetNo = el.getAttribute("data-target-res");
-          const targetEl = document.getElementById(`res-${targetNo}`);
-          if (targetEl) {
-            targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
-            targetEl.classList.add("highlight");
-            setTimeout(() => targetEl.classList.remove("highlight"), 1500);
-          } else {
-            setStatus(`>>${targetNo} は見つかりませんでした`);
+          jumpToRes(el.getAttribute("data-target-res"));
+        });
+      });
+
+      postsListEl.querySelectorAll(".backlink-jump").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          jumpToRes(btn.getAttribute("data-target-res"));
+        });
+      });
+
+      postsListEl.querySelectorAll(".backlink-badge").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const resNo = btn.getAttribute("data-backlink-for");
+          const panel = document.getElementById(`backlink-panel-${resNo}`);
+          if (panel) {
+            panel.classList.toggle("hidden");
+          }
+        });
+      });
+
+      postsListEl.querySelectorAll(".close-backlink-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const resNo = btn.getAttribute("data-backlink-for");
+          const panel = document.getElementById(`backlink-panel-${resNo}`);
+          if (panel) {
+            panel.classList.add("hidden");
           }
         });
       });
